@@ -12,6 +12,16 @@ Built for humans, excuses, and humor.
 
 ---
 
+## 🚀 Deploy your own API
+
+Deploy your own copy to Vercel with one click:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhotheadhacker%2Fno-as-a-service)
+
+After deployment, your API is available at `https://<your-project>.vercel.app/no`.
+
+---
+
 ## 🚀 API Usage
 
 **Base URL**
