@@ -24,6 +24,16 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
+// Homepage
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Keep the affirmative path in character.
+app.get('/yes', (req, res) => {
+  res.redirect('/no');
+});
+
 // Random rejection reason endpoint
 app.get('/no', (req, res) => {
   const reason = reasons[Math.floor(Math.random() * reasons.length)];

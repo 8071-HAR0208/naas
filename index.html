@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d0a">
+    <meta name="description" content="No-as-a-Service: a tiny API for a perfectly good reason to say no.">
+    <title>No-as-a-Service — permission to decline</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        background: #080d0a;
+        color: #d7e5d9;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --green: #8dffa8;
+        --muted: #829388;
+        --line: #203629;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% 0%, #14251a 0, transparent 52%),
+          repeating-linear-gradient(0deg, #ffffff03 0, #ffffff03 1px, transparent 1px, transparent 4px),
+          #080d0a;
+      }
+
+      a { color: var(--green); }
+
+      .shell {
+        width: min(100% - 40px, 900px);
+        margin: 0 auto;
+        padding: 48px 0 32px;
+      }
+
+      .topline, .prompt, .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .topline {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+
+      .status { color: var(--green); }
+      .status::before { content: "● "; }
+
+      main { padding: clamp(56px, 12vh, 112px) 0 72px; }
+
+      .eyebrow {
+        color: var(--green);
+        font-size: 13px;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 760px;
+        margin: 18px 0;
+        color: #f0fff2;
+        font-size: clamp(38px, 8vw, 76px);
+        letter-spacing: -.075em;
+        line-height: .98;
+      }
+
+      h1 span { color: var(--green); }
+
+      .intro {
+        max-width: 610px;
+        color: #a7b8ab;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .terminal {
+        overflow: hidden;
+        margin-top: 40px;
+        border: 1px solid #33523d;
+        border-radius: 8px;
+        background: #0b130e;
+        box-shadow: 0 18px 70px #0008, 0 0 50px #83ff9910;
+      }
+
+      .terminal-bar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #385342; }
+      .terminal-title { margin-left: 8px; }
+      .terminal-body { padding: 22px; }
+
+      .prompt {
+        justify-content: flex-start;
+        gap: 10px;
+        color: var(--green);
+        font-size: 14px;
+      }
+
+      .prompt code { color: #e4f0e6; }
+
+      .response {
+        min-height: 62px;
+        margin: 16px 0 20px;
+        color: #c1d4c5;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      button {
+        border: 1px solid var(--green);
+        border-radius: 4px;
+        padding: 11px 15px;
+        background: #8dffa811;
+        color: var(--green);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      button:hover, button:focus-visible { background: #8dffa822; }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+        padding: 40px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        color: #effff1;
+        font-size: 15px;
+      }
+
+      .section-grid p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 16px 0 0;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 14px;
+        background: #060a07;
+        color: #b6d2bd;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .app-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 28px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 20px;
+        background: #0b130eaa;
+      }
+
+      .app-card p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+      .app-link { flex: 0 0 auto; font-size: 13px; text-decoration: none; }
+      .app-link:hover { text-decoration: underline; }
+
+      .footer {
+        padding-top: 24px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      @media (max-width: 600px) {
+        .shell { width: min(100% - 28px, 900px); padding-top: 24px; }
+        .topline { font-size: 10px; }
+        .section-grid { grid-template-columns: 1fr; gap: 26px; }
+        .app-card { align-items: flex-start; flex-direction: column; }
+        .footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topline">
+        <span>NO-AS-A-SERVICE // v1.0</span>
+        <span class="status">all systems operational</span>
+      </header>
+
+      <main>
+        <div class="eyebrow">A tiny API for a very powerful word</div>
+        <h1>Permission to<br><span>decline.</span></h1>
+        <p class="intro">
+          Need a graceful, funny, or wildly specific way to say no?
+          This service serves up a random reason whenever you ask. No account.
+          No drama. Just a little boundary-setting, on demand.
+        </p>
+
+        <section class="terminal" aria-label="Try the API">
+          <div class="terminal-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="terminal-title">naas — live request</span>
+          </div>
+          <div class="terminal-body">
+            <div class="prompt"><span aria-hidden="true">$</span><code>curl <a href="/no">/no</a></code></div>
+            <p class="response" id="response" aria-live="polite">Ready when you are. Request a reason to say no.</p>
+            <button id="try-button" type="button">GET /no →</button>
+          </div>
+        </section>
+
+        <div class="section-grid">
+          <section>
+            <h2>01 / How it works</h2>
+            <p>
+              Make a GET request to <code>/no</code>. The API picks one random
+              reason from its collection and returns it as JSON. That's the
+              whole protocol: ask, receive, decline.
+            </p>
+            <pre><code>GET /no
+
+200 OK
+{
+  "reason": "I'll have to check with my calendar."
+}</code></pre>
+          </section>
+          <section>
+            <h2>02 / Keep it reasonable</h2>
+            <p>
+              Requests are limited to 120 per minute per IP, so please don't
+              turn your newfound confidence into a denial-of-service attack
+              on your own good time.
+            </p>
+            <pre><code>GET /yes
+
+→ 302 redirect
+→ /no</code></pre>
+          </section>
+        </div>
+
+        <aside class="app-card">
+          <div>
+            <h2>Take your no mobile.</h2>
+            <p>Get Nogen for iPhone from the App Store.</p>
+          </div>
+          <a class="app-link" href="https://apps.apple.com/my/app/nogen/id6761825834" target="_blank" rel="noopener noreferrer">
+            OPEN IN APP STORE ↗
+          </a>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>NO IS A COMPLETE SENTENCE.</span>
+        <span>Built for humans who need a reason.</span>
+      </footer>
+    </div>
+    <script>
+      const response = document.getElementById('response');
+      const button = document.getElementById('try-button');
+
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        response.textContent = 'Requesting a little backup…';
+
+        try {
+          const result = await fetch('/no');
+          if (!result.ok) throw new Error(`Request failed (${result.status})`);
+          const data = await result.json();
+          response.textContent = `“${data.reason}”`;
+        } catch (error) {
+          response.textContent = `Could not get a reason: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
