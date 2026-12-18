@@ -22,6 +22,20 @@ After deployment, your API is available at `https://<your-project>.vercel.app/no
 
 ---
 
+## 📱 Get Nogen
+
+<p>
+  <a href="https://apps.apple.com/my/app/nogen/id6761825834">
+    <img height="60" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store">
+  </a>
+  <a href="https://playstore.com">
+    <img height="60" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play">
+  </a>
+  <img height="60" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid">
+</p>
+
+---
+
 ## 🚀 API Usage
 
 **Base URL**
